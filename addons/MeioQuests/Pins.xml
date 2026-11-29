@@ -1,0 +1,21 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <!-- our own template, so our pins get their own pool in WorldMapFrame.pinPools -->
+  <Frame name="MeioQuestsMapPinTemplate" mixin="MeioQuestsMapPinMixin" enableMouse="true" virtual="true">
+    <Size x="16" y="16"/>
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture parentKey="Border" hidden="true">
+          <Anchors><Anchor point="CENTER"/></Anchors>
+        </Texture>
+      </Layer>
+      <Layer level="BACKGROUND" textureSubLevel="1">
+        <Texture parentKey="Disc" hidden="true">
+          <Anchors><Anchor point="CENTER"/></Anchors>
+        </Texture>
+      </Layer>
+      <Layer level="ARTWORK">
+        <Texture parentKey="Icon" setAllPoints="true"/>
+      </Layer>
+    </Layers>
+  </Frame>
+</Ui>

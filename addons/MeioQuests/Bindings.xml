@@ -1,0 +1,7 @@
+<Bindings>
+  <Binding name="CLICK MeioQuestsTargetAny:LeftButton" header="MEIOQUESTS" category="ADDONS"/>
+  <Binding name="CLICK MeioQuestsItemKey:LeftButton" category="ADDONS"/>
+  <Binding name="MEIOQUESTS_FOLD" category="ADDONS">
+    MeioQuests_ToggleFold()
+  </Binding>
+</Bindings>

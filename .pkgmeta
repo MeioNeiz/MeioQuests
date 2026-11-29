@@ -1,0 +1,12 @@
+package-as: MeioQuests
+
+move-folders:
+  MeioQuests/addons/MeioQuests: MeioQuests
+
+ignore:
+  - docs
+  - README.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

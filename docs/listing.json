@@ -1,0 +1,24 @@
+{
+  "title": "Meio Quests",
+  "summary": "Tracks your quests by zone with yards to each, item buttons, map pins and quest tooltips.",
+  "cfCategory": "Quests & Leveling",
+  "cfExtra": ["Map & Minimap"],
+  "wagoCategories": ["Quests & Leveling", "Map & Minimap"],
+  "gallery": [
+    {
+      "file": "tracker.png",
+      "title": "Quest tracker",
+      "description": "Quests by zone with the yards to each, item buttons, who to hand in to and a star on quests new on Forever"
+    },
+    {
+      "file": "luck.png",
+      "title": "Quest drop luck",
+      "description": "With Meio Stats: how lucky your quest drops have been, on the mob's tooltip"
+    },
+    {
+      "file": "map.png",
+      "title": "Map pins",
+      "description": "Skulls for quest mobs, bags for quest drops, the turn-in and town folk on the map"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: MeioQuests
+## Notes: A quest tracker with yards to each quest and item buttons, quest pins on the map and minimap, and your quests on mob, object and item tooltips. Works with Questie.
+## Category: Meio
+## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
+## AddonCompartmentFunc: MeioQuests_OnAddonCompartmentClick
+## Version: 0.6.0
+## Author: MeioNeiz
+## X-License: MIT
+## X-Website: https://github.com/MeioNeiz/MeioQuests
+## OptionalDeps: QuestieDB, Questie
+## SavedVariables: MeioQuestsDB
+## SavedVariablesPerCharacter: MeioQuestsCharDB
+
+Targets.lua
+Data.lua
+Tracker.lua
+Items.lua
+Pins.xml
+Pins.lua
+Available.lua
+Town.lua
+Minimap.lua
+Tooltips.lua
+MeioQuests.lua

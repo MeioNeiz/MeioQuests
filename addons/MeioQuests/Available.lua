@@ -1,0 +1,232 @@
+-- Quests the character can pick up now, at their givers: a scan of every quest in QuestieDB
+-- (race, class, level, prerequisites, exclusives), spread over frames on first need and
+-- redone when a quest is taken or handed in or on a level up. Ideas from Questie's
+-- availability rules; none of its code or data (its blacklist of unobtainable quests is
+-- Questie's own, so a few of those may show).
+local _, ns = ...
+local D = ns.D
+local A = {}
+ns.A = A
+
+local PER_FRAME = 250
+-- holiday, seasonal-realm and event sorts: off the map while no event shows its quests
+local HIDDEN_SORT = {}
+for _, id in ipairs({ -1000, -404, -402, -378, -376, -375, -374, -370, -369, -368, -366, -365,
+  -364, -662, -644, -641, -41, -22, -21 }) do
+  HIDDEN_SORT[id] = true
+end
+local CHEAP = { "requiredLevel", "requiredMaxLevel", "requiredRaces", "requiredClasses",
+  "zoneOrSort", "requiredSkill", "questLevel" }
+local REST = { "name", "startedBy", "preQuestGroup", "preQuestSingle", "exclusiveTo",
+  "requiredMinRep", "requiredMaxRep", "breadcrumbForQuestId", "availableUntilCompleted",
+  "disabledByQuest", "availableStartingWith" }
+
+local list -- { { questID, title, level, starters }, ... } once built
+local building, dirty
+local listeners = {}
+
+local function Lib()
+  local lib = rawget(_G, "LibQuestieDB")
+  return D.Available() and lib or nil
+end
+
+local function Completed()
+  if C_QuestLog.GetAllCompletedQuestIDs then
+    local done = {}
+    for _, id in ipairs(C_QuestLog.GetAllCompletedQuestIDs() or {}) do done[id] = true end
+    return function(id) return done[id] == true end
+  end
+  local flagged = C_QuestLog.IsQuestFlaggedCompleted
+  return function(id) return flagged and flagged(id) == true or false end
+end
+
+local function InLog()
+  local log = {}
+  for _, q in ipairs(ns.P.LogQuests()) do log[q.questID] = true end
+  return log
+end
+
+-- profession skill by skill line, where the client says
+local function Skills()
+  if not (GetProfessions and GetProfessionInfo) then return nil end
+  local out = {}
+  for _, index in pairs({ GetProfessions() }) do
+    local _, _, rank, _, _, _, line = GetProfessionInfo(index)
+    if line then out[line] = rank or 0 end
+  end
+  return out
+end
+
+local function Standing(factionID)
+  if C_Reputation and C_Reputation.GetFactionDataByID then
+    local data = C_Reputation.GetFactionDataByID(factionID)
+    return data and data.currentStanding
+  end
+  if GetFactionInfoByID then return select(6, GetFactionInfoByID(factionID)) end
+end
+
+local function Me()
+  local lib = Lib()
+  local enum = lib and lib.Enum or {}
+  local _, classFile = UnitClass("player")
+  local _, _, raceID = UnitRace("player")
+  return {
+    level = UnitLevel("player") or 1,
+    race = enum.raceMaskById and enum.raceMaskById[raceID],
+    class = enum.classKeys and classFile and enum.classKeys[classFile],
+    done = Completed(),
+    log = InLog(),
+    skills = Skills(),
+  }
+end
+
+local function Fits(mask, mine)
+  if not mask or mask == 0 or not mine then return true end
+  return bit.band(mask, mine) ~= 0
+end
+
+local function AnyOf(ids, test)
+  for _, id in ipairs(type(ids) == "table" and ids or {}) do
+    if test(id) then return true end
+  end
+  return false
+end
+
+local function Cheap(v, me)
+  local req, max, races, classes, sort, skill = v[1], v[2], v[3], v[4], v[5], v[6]
+  if (req or 0) > me.level or (max and max > 0 and me.level > max) then return false end
+  if not (Fits(races, me.race) and Fits(classes, me.class)) then return false end
+  if sort and HIDDEN_SORT[sort] then return false end
+  if type(skill) == "table" and skill[1] then
+    local have = me.skills and me.skills[skill[1]]
+    if not have or have < (skill[2] or 0) then return false end
+  end
+  return true
+end
+
+local function Rest(id, v, me)
+  local done, log = me.done, me.log
+  local function Gone(q) return done(q) or log[q] end
+  local _, starters, group, single, exclusive, minRep, maxRep = unpack(v, 1, 7)
+  -- quest IDs default to 0 when unset
+  local function Id(x) return type(x) == "number" and x > 0 and x or nil end
+  local breadcrumbFor, until_, disabledBy, startingWith = Id(v[8]), Id(v[9]), Id(v[10]), Id(v[11])
+  if type(starters) ~= "table" or not (starters[1] or starters[2]) then return false end
+  if type(group) == "table" then
+    for _, q in ipairs(group) do
+      if not done(q) then return false end
+    end
+  end
+  if type(single) == "table" and #single > 0 and not AnyOf(single, done) then return false end
+  if AnyOf(exclusive, Gone) then return false end
+  if breadcrumbFor and Gone(breadcrumbFor) then return false end
+  if until_ and done(until_) then return false end
+  if disabledBy and log[disabledBy] then return false end
+  if startingWith and not Gone(startingWith) then return false end
+  if type(minRep) == "table" and minRep[1] then
+    local s = Standing(minRep[1])
+    if not s or s < (minRep[2] or 0) then return false end
+  end
+  if type(maxRep) == "table" and maxRep[1] then
+    local s = Standing(maxRep[1])
+    if s and s >= (maxRep[2] or 0) then return false end
+  end
+  return not done(id) and not log[id]
+end
+
+local function Notify()
+  for _, fn in ipairs(listeners) do
+    local ok, err = pcall(fn)
+    if not ok then geterrorhandler()(err) end
+  end
+end
+
+local function Scan()
+  local lib = Lib()
+  local ids = lib and lib.Quest.GetAllIds and lib.Quest.GetAllIds() or {}
+  local me, out = Me(), {}
+  for i, id in ipairs(ids) do
+    local v = lib.Quest.GetAll(id, CHEAP)
+    if v and Cheap(v, me) then
+      local r = lib.Quest.GetAll(id, REST)
+      if r and Rest(id, r, me) then
+        out[#out + 1] = { questID = id, title = r[1], level = v[7] or 0, starters = r[2] }
+      end
+    end
+    if i % PER_FRAME == 0 then coroutine.yield() end
+  end
+  return out
+end
+
+local function Build()
+  if building then
+    dirty = true
+    return
+  end
+  building = coroutine.create(Scan)
+  local driver = CreateFrame("Frame")
+  driver:SetScript("OnUpdate", function(self)
+    local ok, result = coroutine.resume(building)
+    if not ok then
+      geterrorhandler()(result)
+    elseif coroutine.status(building) ~= "dead" then
+      return
+    else
+      list = result
+    end
+    self:SetScript("OnUpdate", nil)
+    building = nil
+    if dirty then
+      dirty = false
+      Build()
+    else
+      Notify()
+    end
+  end)
+end
+
+-- the list, or nil while it builds (fn listeners hear when it's ready)
+function A.List()
+  if not list and not building and Lib() then Build() end
+  return list
+end
+
+function A.OnReady(fn) listeners[#listeners + 1] = fn end
+
+-- quest taken, handed in or abandoned, or a level up: scan again only if one was asked for
+function A.Invalidate()
+  if list or building then
+    if building then dirty = true else Build() end
+  end
+end
+
+local function Trivial(level, me)
+  local range = GetQuestGreenRange and GetQuestGreenRange() or 8
+  return level > 0 and level < me - range
+end
+
+-- { kind = "available", questID, title, level, trivial, name, spawns } per giver
+function A.Groups()
+  local out = {}
+  local quests = A.List()
+  if not quests then return out end
+  local log, me = InLog(), UnitLevel("player") or 1
+  for _, q in ipairs(quests) do
+    if not log[q.questID] then
+      local trivial = Trivial(q.level, me)
+      for _, npc in ipairs(q.starters[1] or {}) do
+        if D.Friendly(npc) then
+          out[#out + 1] = { kind = "available", questID = q.questID, title = q.title,
+            level = q.level, trivial = trivial, name = D.Field("Npc", npc, "name"),
+            spawns = D.Field("Npc", npc, "spawns") }
+        end
+      end
+      for _, object in ipairs(q.starters[2] or {}) do
+        out[#out + 1] = { kind = "available", questID = q.questID, title = q.title,
+          level = q.level, trivial = trivial, name = D.Field("Object", object, "name"),
+          spawns = D.Field("Object", object, "spawns") }
+      end
+    end
+  end
+  return out
+end
