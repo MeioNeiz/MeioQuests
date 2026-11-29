@@ -1,22 +1,29 @@
 -- Quests the character can pick up now, at their givers: a scan of every quest in QuestieDB
 -- (race, class, level, prerequisites, exclusives), spread over frames on first need and
 -- redone when a quest is taken or handed in or on a level up. Ideas from Questie's
--- availability rules; none of its code or data (its blacklist of unobtainable quests is
--- Questie's own, so a few of those may show).
+-- availability rules; none of its code or data. Its blacklist of unobtainable quests isn't
+-- in QuestieDB, so the skip rules below are our own and catch most of it by kind.
 local _, ns = ...
 local D = ns.D
 local A = {}
 ns.A = A
 
 local PER_FRAME = 250
--- holiday, seasonal-realm and event sorts: off the map while no event shows its quests
+-- holiday, seasonal-realm and event sorts: off the map while no event shows its quests.
+-- -284 "special": Children's Week orphans, CLUCK! and the like, given only after an emote,
+-- an event or an item
 local HIDDEN_SORT = {}
 for _, id in ipairs({ -1000, -404, -402, -378, -376, -375, -374, -370, -369, -368, -366, -365,
-  -364, -662, -644, -641, -41, -22, -21 }) do
+  -364, -662, -644, -641, -284, -41, -22, -21 }) do
   HIDDEN_SORT[id] = true
 end
+local FISHING, REPEATABLE = -101, 1
+-- givers whose quests don't start at them: Season of Discovery's Nightmare Incursion field
+-- captains (not on Forever), and librarians who only take in books found in the world
+local INCURSION = { [221471] = true, [221479] = true, [221480] = true }
+local LIBRARIAN = { [211033] = true, [211022] = true, [5497] = true }
 local CHEAP = { "requiredLevel", "requiredMaxLevel", "requiredRaces", "requiredClasses",
-  "zoneOrSort", "requiredSkill", "questLevel" }
+  "zoneOrSort", "requiredSkill", "questLevel", "specialFlags" }
 local REST = { "name", "startedBy", "preQuestGroup", "preQuestSingle", "exclusiveTo",
   "requiredMinRep", "requiredMaxRep", "breadcrumbForQuestId", "availableUntilCompleted",
   "disabledByQuest", "availableStartingWith" }
@@ -97,9 +104,22 @@ local function Cheap(v, me)
   if (req or 0) > me.level or (max and max > 0 and me.level > max) then return false end
   if not (Fits(races, me.race) and Fits(classes, me.class)) then return false end
   if sort and HIDDEN_SORT[sort] then return false end
+  -- the weekly fishing tournament's
+  if sort == FISHING and bit.band(v[8] or 0, REPEATABLE) ~= 0 then return false end
   if type(skill) == "table" and skill[1] then
     local have = me.skills and me.skills[skill[1]]
     if not have or have < (skill[2] or 0) then return false end
+  end
+  return true
+end
+
+-- a quest that really starts at its givers: not unfinished ("<NYI> ...", "[PH] ..."), not
+-- started by an item (its tooltip says so), not an Incursion mission or a book hand-in
+local function Givable(name, starters)
+  if type(name) == "string" and name:find("^[<%[]") then return false end
+  if type(starters[3]) == "table" and starters[3][1] then return false end
+  for _, npc in ipairs(starters[1] or {}) do
+    if INCURSION[npc] or (LIBRARIAN[npc] and starters[2]) then return false end
   end
   return true
 end
@@ -112,6 +132,7 @@ local function Rest(id, v, me)
   local function Id(x) return type(x) == "number" and x > 0 and x or nil end
   local breadcrumbFor, until_, disabledBy, startingWith = Id(v[8]), Id(v[9]), Id(v[10]), Id(v[11])
   if type(starters) ~= "table" or not (starters[1] or starters[2]) then return false end
+  if not Givable(v[1], starters) then return false end
   if type(group) == "table" then
     for _, q in ipairs(group) do
       if not done(q) then return false end

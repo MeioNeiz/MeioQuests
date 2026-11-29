@@ -9,5 +9,8 @@
 - With Questie: your drop luck goes on the end of Questie's drop rate line on mob tooltips
   ("[40%]  you 22% (12 from 55 kills), very unlucky": your rate always, the verdict once
   it means something; Shift: how you compare with other players)
+- Quests to pick up leave out ones you can't get there: unfinished quests, quests started
+  by an item, Children's Week and other event quests, the weekly fishing tournament,
+  Season of Discovery's Nightmare Incursion missions and library book hand-ins
 - For other addons: `MeioQuestsAPI` (IsAvailable, GetAvailable, AvailableInZone,
   OnAvailableChanged): which quests you can pick up now, by the same rules as the map's !
