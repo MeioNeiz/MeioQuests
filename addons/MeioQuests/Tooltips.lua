@@ -300,7 +300,64 @@ local function OnItem(tt, data)
   end
 end
 
+-- With Questie drawing the quest lines (ours off), the luck goes on the end of its objective
+-- line on mob tooltips, after the drop rate: "0/12 Pridewing Venom Sac  [40%]  7 from 39
+-- kills, very unlucky". Questie adds them with plain AddLine in its own post-call, so we
+-- catch the line as it lands, whichever post-call runs first.
+local QUESTIE_RATE = "%%%]|r$"
+local inQuestieLine = false
+
+local function UnitNpcID(tt)
+  local _, unit = tt:GetUnit()
+  if not unit or issecret(unit) or UnitIsPlayer(unit) then return nil end
+  local guid = UnitGUID(unit)
+  if not guid or issecret(guid) then return nil end
+  local kind, npcID = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+  if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
+  return tonumber(npcID)
+end
+
+-- the quest item this mob drops that the line names
+local function LineItem(npcID, text)
+  local b = Index().byNpc[npcID]
+  if not b then return nil end
+  for _, id in ipairs(b.order) do
+    for _, line in ipairs(b[id].lines) do
+      local itemID = index.itemOf[line]
+      local name = itemID and ns.D.Field("Item", itemID, "name")
+      if type(name) == "string" and text:find(name, 1, true) then return itemID end
+    end
+  end
+end
+
+local function OnQuestieLine(tt, text)
+  if inQuestieLine or ns.db.tooltips or type(text) ~= "string" or issecret(text)
+    or not text:find(QUESTIE_RATE) or tt:IsForbidden() then return end
+  local npcID = UnitNpcID(tt)
+  local itemID = npcID and LineItem(npcID, text)
+  local luck = itemID and TT.Luck(itemID)
+  if not luck then return end
+  local fs = _G["GameTooltipTextLeft" .. tt:NumLines()]
+  if not fs then return end
+  local c = VERDICT[luck.verdict] or { 1, 1, 1 }
+  local short = ("%d from %d kill%s, %s"):format(luck.drops, luck.kills,
+    luck.kills == 1 and "" or "s", luck.verdict)
+  fs:SetText(("%s  |cff%02x%02x%02x%s|r"):format(text, math.floor(c[1] * 255),
+    math.floor(c[2] * 255), math.floor(c[3] * 255), short))
+  inQuestieLine = true
+  local detail = IsShiftKeyDown() and TT.LuckDetail(luck)
+  if detail then
+    local expected = luck.expected < 2 and ("%.1f"):format(luck.expected)
+      or math.floor(luck.expected + 0.5)
+    tt:AddLine(("      %s%s, ~%s expected (Meio Stats' loot luck)|r"):format(MUTED, detail,
+      expected))
+  end
+  tt:Show()
+  inQuestieLine = false
+end
+
 function TT.Start()
+  hooksecurefunc(GameTooltip, "AddLine", OnQuestieLine)
   if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum
     and Enum.TooltipDataType) then return end
   TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, OnUnit)
