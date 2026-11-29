@@ -1,6 +1,6 @@
 -- Quest targets: one secure button per mob a watched quest asks you to kill (only the picked
 -- quests once any are picked), named from the objective text, plus the nearest mobs dropping an item it asks for (QuestieDB, when
--- loaded), and a raid mark on those mobs on mouseover.
+-- loaded), each with a raid icon in the list.
 -- Secure buttons and their holder can only be made, moved, shown or given a new mob outside
 -- combat: in a fight the list keeps its mobs and only counts and colours change.
 local _, ns = ...

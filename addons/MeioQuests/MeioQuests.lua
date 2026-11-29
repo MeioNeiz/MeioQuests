@@ -161,11 +161,11 @@ local TOGGLES = {
       .. " which quests get targets. Drag the list by its title. Changes wait until a"
       .. " fight ends. Key Bindings > AddOns > MeioQuests: one key targets the first mob in"
       .. " the list that's near. Off at first." },
-  { cmd = "mark", key = "mark", label = "Mark quest mobs",
-    help = "mark quest mobs on mouseover", apply = T.RepaintAll,
-    tip = "Mouse over a quest mob to put its raid mark on it (the icon beside its name in the"
-      .. " list). Never moves the mark off the mob you are fighting. Only when you are alone"
-      .. " or lead the party, never in a raid." },
+  { cmd = "mark", key = "mark", label = "Raid icons in the list",
+    help = "a raid icon beside each mob in the target list", apply = T.RepaintAll,
+    tip = "A raid icon (skull, cross, circle...) beside each mob in the target list, so rows"
+      .. " are easy to tell apart. Forever doesn't let addons put raid marks on mobs, so the"
+      .. " mobs themselves stay unmarked." },
   { cmd = "all", key = "allQuests", label = "All quests",
     help = "target buttons for all quests, not just watched", apply = T.Refresh,
     after = "list changes",

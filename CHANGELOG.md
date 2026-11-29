@@ -1,5 +1,10 @@
 # MeioQuests
 
+## 0.6.1
+
+- Settings: "Mark quest mobs" is now "Raid icons in the list", which is what it does:
+  Forever doesn't let addons put raid marks on mobs
+
 ## 0.6.0
 
 - First release: quest tracker, item buttons, map and minimap pins, town folk, quest
