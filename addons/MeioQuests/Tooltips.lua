@@ -22,7 +22,7 @@ local VERDICT = {
   ["very unlucky"] = { 1, 0.5, 0.5 }, unlucky = { 1, 0.5, 0.5 },
 }
 
-function TT.Luck(itemID)
+function TT.Luck(itemID, minKills)
   local S = rawget(_G, "MeioStats")
   local L = type(S) == "table" and type(S.Loot) == "table" and S.Loot
   if not (L and type(L.Luck) == "function" and type(itemID) == "number") then
@@ -32,7 +32,7 @@ function TT.Luck(itemID)
   if not ok or type(luck) ~= "table" then return nil end
   local kills = luck.kills
   if type(kills) ~= "number" then return nil end
-  return kills >= MIN_KILLS and luck or nil
+  return kills >= (minKills or MIN_KILLS) and luck or nil
 end
 
 -- "8 from 23 kills (~16 expected), unlucky" and its colour
@@ -335,17 +335,20 @@ local function OnQuestieLine(tt, text)
     or not text:find(QUESTIE_RATE) or tt:IsForbidden() then return end
   local npcID = UnitNpcID(tt)
   local itemID = npcID and LineItem(npcID, text)
-  local luck = itemID and TT.Luck(itemID)
+  local luck = itemID and TT.Luck(itemID, 1)
   if not luck then return end
   local fs = _G["GameTooltipTextLeft" .. tt:NumLines()]
   if not fs then return end
-  local c = VERDICT[luck.verdict] or { 1, 1, 1 }
-  local short = ("%d from %d kill%s, %s"):format(luck.drops, luck.kills,
-    luck.kills == 1 and "" or "s", luck.verdict)
+  -- your own rate always; a verdict only once there are enough kills to mean something
+  local judged = luck.kills >= MIN_KILLS and VERDICT[luck.verdict]
+  local c = judged or { 1, 1, 1 }
+  local short = ("you %d%% (%d from %d kill%s)%s"):format(
+    math.floor(luck.drops / luck.kills * 100 + 0.5), luck.drops, luck.kills,
+    luck.kills == 1 and "" or "s", judged and ", " .. luck.verdict or "")
   fs:SetText(("%s  |cff%02x%02x%02x%s|r"):format(text, math.floor(c[1] * 255),
     math.floor(c[2] * 255), math.floor(c[3] * 255), short))
   inQuestieLine = true
-  local detail = IsShiftKeyDown() and TT.LuckDetail(luck)
+  local detail = luck.kills >= MIN_KILLS and IsShiftKeyDown() and TT.LuckDetail(luck)
   if detail then
     local expected = luck.expected < 2 and ("%.1f"):format(luck.expected)
       or math.floor(luck.expected + 0.5)

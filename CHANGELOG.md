@@ -6,3 +6,8 @@
   tooltips and quest drop luck (with Meio Stats)
 - The target button list is off at first; turn it on in Settings or with
   `/meioquests buttons on`
+- With Questie: your drop luck goes on the end of Questie's drop rate line on mob tooltips
+  ("[40%]  you 22% (12 from 55 kills), very unlucky": your rate always, the verdict once
+  it means something; Shift: how you compare with other players)
+- For other addons: `MeioQuestsAPI` (IsAvailable, GetAvailable, AvailableInZone,
+  OnAvailableChanged): which quests you can pick up now, by the same rules as the map's !

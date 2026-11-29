@@ -205,6 +205,49 @@ local function Trivial(level, me)
   return level > 0 and level < me - range
 end
 
+-- one quest now, by the list's rules; nil without QuestieDB or for a quest it doesn't know
+function A.IsAvailable(questID)
+  local lib = Lib()
+  if not (lib and type(questID) == "number" and D.Known(questID)) then return nil end
+  local me = Me()
+  local v = lib.Quest.GetAll(questID, CHEAP)
+  if not (v and Cheap(v, me)) then return false end
+  local r = lib.Quest.GetAll(questID, REST)
+  return r ~= nil and Rest(questID, r, me)
+end
+
+local function OnMap(spawns, uiMapID)
+  for areaID in pairs(type(spawns) == "table" and spawns or {}) do
+    if D.UiMapOf(areaID) == uiMapID then return true end
+  end
+  return false
+end
+
+local function GivenOn(q, uiMapID)
+  for _, npc in ipairs(q.starters[1] or {}) do
+    if D.Friendly(npc) and OnMap(D.Field("Npc", npc, "spawns"), uiMapID) then return true end
+  end
+  for _, object in ipairs(q.starters[2] or {}) do
+    if OnMap(D.Field("Object", object, "spawns"), uiMapID) then return true end
+  end
+  return false
+end
+
+-- the list's quests a giver friendly to you hands out on uiMapID; greys at level left out
+-- when level is given. nil while the list builds
+function A.InZone(uiMapID, level)
+  local quests = A.List()
+  if not quests then return nil end
+  local out, log, done = {}, InLog(), Completed()
+  for _, q in ipairs(quests) do
+    local id = q.questID
+    if not (log[id] or done(id) or (level and Trivial(q.level, level))) and GivenOn(q, uiMapID) then
+      out[#out + 1] = q
+    end
+  end
+  return out
+end
+
 -- { kind = "available", questID, title, level, trivial, name, spawns } per giver
 function A.Groups()
   local out = {}

@@ -20,6 +20,7 @@ Items.lua
 Pins.xml
 Pins.lua
 Available.lua
+API.lua
 Town.lua
 Minimap.lua
 Tooltips.lua
