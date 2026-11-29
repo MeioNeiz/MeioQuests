@@ -1,6 +1,6 @@
 {
   "title": "Meio Quests",
-  "summary": "Tracks your quests by zone with yards to each, item buttons, map pins and quest tooltips.",
+  "summary": "Shows yards to each quest, item buttons and map pins in one tracker. Uses Questie.",
   "cfCategory": "Quests & Leveling",
   "cfExtra": ["Map & Minimap"],
   "wagoCategories": ["Quests & Leveling", "Map & Minimap"],

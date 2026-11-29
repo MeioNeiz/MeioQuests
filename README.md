@@ -8,7 +8,7 @@ For WoW Forever.
 
 ## What it does
 
-Replaces Blizzard's quest tracker with one of its own, and works with Questie: with Questie or QuestieDB installed it uses its data for distances, items and pins.
+Replaces Blizzard's quest tracker. Needs Questie (or QuestieDB) for the yards, map pins and quest givers; keep Questie and turn off its own tracker. `/meioquests tracker off` brings Blizzard's back.
 
 - Quests by zone, distance, level or progress, your zone first; search, fold in a fight, a dungeon or on a flight
 - Yards to each quest's next mob, object or turn-in, and who to hand it to
@@ -20,7 +20,7 @@ Replaces Blizzard's quest tracker with one of its own, and works with Questie: w
 
 ![Duskwood on the world map: skulls where quest mobs are, bags where quest items drop, a yellow ? at the turn-in in Darkshire, and the town's flight master and inn](docs/map.png)
 
-Also, off at first: a small list with a target button for each mob your quests ask you to kill, and a raid mark on them when you mouse over.
+Also, off at first: a small list with a target button for each mob your quests ask you to kill.
 
 Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`.
 
@@ -33,7 +33,7 @@ Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`.
 - `/meioquests map|minimap|available|questcolours on|off` - map pins, minimap pins, quests to pick up, a colour per quest
 - `/meioquests pins icons|dots` - how quest pins look
 - `/meioquests classtrainer|flight|inn|bank|repair|trainers|vendors on|off` - town folk on the map and minimap
-- `/meioquests buttons|mark|all|drops on|off` - target buttons, raid marks on mouseover, targets for all quests, targets for quest drop mobs
+- `/meioquests buttons|mark|all|drops on|off` - target buttons, raid icons in the list, targets for all quests, targets for quest drop mobs
 - `/meioquests tooltips on|off` - your quests on tooltips
 - `/meioquests reset` - put the tracker and the target list back
 - `/meioquests settings` - open the settings
