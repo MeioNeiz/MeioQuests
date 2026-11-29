@@ -2,7 +2,7 @@
 
 Where's the next quest mob, and how far? One tracker shows every quest by zone with the yards to it, a button for its item, and pins on the map.
 
-For WoW Forever.
+For WoW Forever. Each part has its own switch.
 
 ![The quest tracker in Duskwood: quests under their zone headings with their level, the yards to each quest's next spot, a button beside the quests with an item to use, a quest to hand in with the NPC's name, and a star on a quest new on Forever](docs/tracker.png)
 
@@ -22,7 +22,7 @@ Replaces Blizzard's quest tracker. Needs Questie (or QuestieDB) for the yards, m
 
 Also, off at first: a small list with a target button for each mob your quests ask you to kill.
 
-Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`.
+Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`. New extras start off.
 
 - `/meioquests tracker on|off` - the quest tracker
 - `/meioquests sort zone|distance|level|progress` - quest order
