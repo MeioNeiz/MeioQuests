@@ -8,6 +8,7 @@
 ## Author: MeioNeiz
 ## X-License: MIT
 ## X-Curse-Project-ID: 1840594
+## X-Wago-ID: ZKbqdY61
 ## X-Website: https://github.com/MeioNeiz/MeioQuests
 ## OptionalDeps: QuestieDB, Questie
 ## SavedVariables: MeioQuestsDB
