@@ -1,5 +1,11 @@
 # MeioQuests
 
+## 0.6.3
+
+- Quests to pick up: once you've talked to a quest giver, the map and minimap stop showing
+  the quests they didn't offer you (as Questie does). They come back after you level up or
+  hand in a quest. Grey quests are never hidden
+
 ## 0.6.2
 
 - New setting, off at first: "Focused quest only". While a quest is focused, the map and

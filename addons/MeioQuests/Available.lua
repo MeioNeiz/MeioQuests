@@ -269,14 +269,111 @@ function A.InZone(uiMapID, level)
   return out
 end
 
+--------------------------------------------------
+-- Givers you talked to: quests they didn't offer leave the map (Questie's
+-- unavailableQuestsDeterminedByTalking). Per character until a level up or any turn-in,
+-- which can unlock them
+--------------------------------------------------
+local function TalkedOut()
+  local char = ns.char
+  if not char then return {} end
+  local t = char.talkedOut
+  local me = UnitLevel("player") or 0
+  if type(t) ~= "table" or t.level ~= me then
+    t = { level = me, quests = {} }
+    char.talkedOut = t
+  end
+  return t.quests
+end
+
+local function Starts(q, kind, id)
+  for _, s in ipairs(q.starters[kind == "GameObject" and 2 or 1] or {}) do
+    if s == id then return true end
+  end
+  return false
+end
+
+-- offered: { [questID] = true } the giver shows now; an unreadable list records nothing
+local function Talked(offered)
+  local guid = UnitGUID("npc")
+  if not (guid and list) then return end
+  local kind, _, _, _, _, id = strsplit("-", guid)
+  id = tonumber(id)
+  if not (id and (kind == "Creature" or kind == "GameObject")) then return end
+  local out, log, me = TalkedOut(), InLog(), UnitLevel("player") or 1
+  local changed = false
+  for _, q in ipairs(list) do
+    local qid = q.questID
+    -- greys can be left out of gossip by the trivial quest tracking: never judge those
+    if not (offered[qid] or log[qid] or out[qid] or Trivial(q.level, me))
+      and Starts(q, kind, id) then
+      out[qid], changed = true, true
+    end
+  end
+  if changed then
+    ns.P.Refresh()
+    ns.M.Refresh()
+  end
+end
+
+local function Offered()
+  local offered = {}
+  if C_GossipInfo and C_GossipInfo.GetAvailableQuests then
+    for _, q in ipairs(C_GossipInfo.GetAvailableQuests() or {}) do
+      if not q.questID then return end
+      offered[q.questID] = true
+    end
+  end
+  return offered
+end
+
+local talk = CreateFrame("Frame")
+local listed -- the GUID of the last giver that showed a list
+for _, e in ipairs({ "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_TURNED_IN" }) do
+  pcall(talk.RegisterEvent, talk, e)
+end
+talk:SetScript("OnEvent", function(_, event)
+  if event == "QUEST_TURNED_IN" then
+    if ns.char and type(ns.char.talkedOut) == "table" then ns.char.talkedOut.quests = {} end
+    return
+  end
+  local offered
+  local guid = UnitGUID("npc")
+  if canaccessvalue and not canaccessvalue(guid) then return end
+  if event == "GOSSIP_SHOW" or event == "QUEST_GREETING" then
+    listed = guid
+  elseif guid == nil or guid == listed then
+    -- a quest picked from that giver's list: the list already said what it offers
+    return
+  else
+    listed = nil
+  end
+  if event == "GOSSIP_SHOW" then
+    offered = Offered()
+  elseif event == "QUEST_GREETING" then
+    offered = {}
+    for i = 1, GetNumAvailableQuests and GetNumAvailableQuests() or 0 do
+      local id = GetAvailableQuestInfo and select(5, GetAvailableQuestInfo(i))
+      if type(id) ~= "number" then return end
+      offered[id] = true
+    end
+  else
+    -- one quest straight to its text; a shared quest comes from a player and is skipped
+    local id = GetQuestID and GetQuestID()
+    if not (id and id > 0) then return end
+    offered = { [id] = true }
+  end
+  if offered then Talked(offered) end
+end)
+
 -- { kind = "available", questID, title, level, trivial, name, spawns } per giver
 function A.Groups()
   local out = {}
   local quests = A.List()
   if not quests then return out end
-  local log, me = InLog(), UnitLevel("player") or 1
+  local log, me, talked = InLog(), UnitLevel("player") or 1, TalkedOut()
   for _, q in ipairs(quests) do
-    if not log[q.questID] then
+    if not (log[q.questID] or talked[q.questID]) then
       local trivial = Trivial(q.level, me)
       for _, npc in ipairs(q.starters[1] or {}) do
         if D.Friendly(npc) then
