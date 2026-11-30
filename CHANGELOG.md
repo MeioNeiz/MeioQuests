@@ -1,5 +1,12 @@
 # MeioQuests
 
+## 0.6.2
+
+- New setting, off at first: "Focused quest only". While a quest is focused, the map and
+  minimap show only its pins; quest givers and town folk stay (`/meioquests focused on`)
+- Non-English clients: target buttons, near highlights and tooltip lines now find quest
+  mobs (the kill line's translated "slain" was kept on the name)
+
 ## 0.6.1
 
 - Settings: "Mark quest mobs" is now "Raid icons in the list", which is what it does:

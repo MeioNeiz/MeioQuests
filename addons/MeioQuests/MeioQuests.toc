@@ -4,7 +4,7 @@
 ## Category: Meio
 ## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
 ## AddonCompartmentFunc: MeioQuests_OnAddonCompartmentClick
-## Version: 0.6.1
+## Version: 0.6.2
 ## Author: MeioNeiz
 ## X-License: MIT
 ## X-Curse-Project-ID: 1840594

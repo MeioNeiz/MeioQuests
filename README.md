@@ -31,6 +31,7 @@ Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`. New extras star
 - `/meioquests untracked|level|colour|finished|distance|items|star on|off` - untracked quests, quest level, difficulty colour, hide finished objectives, distances, item buttons, the Forever star
 - `/meioquests instance|combat|taxi on|off` - fold in dungeons, in a fight, on a flight
 - `/meioquests map|minimap|available|questcolours on|off` - map pins, minimap pins, quests to pick up, a colour per quest
+- `/meioquests focused on|off` - while a quest is focused, only its pins on the map and minimap (off at first)
 - `/meioquests pins icons|dots` - how quest pins look
 - `/meioquests classtrainer|flight|inn|bank|repair|trainers|vendors on|off` - town folk on the map and minimap
 - `/meioquests buttons|mark|all|drops on|off` - target buttons, raid icons in the list, targets for all quests, targets for quest drop mobs

@@ -149,7 +149,15 @@ function P.Collect(pos, close, aspect, available, town)
       out[#out + 1] = p
     end)
   end
-  for _, q in ipairs(P.LogQuests()) do
+  local log = P.LogQuests()
+  local focus = ns.db.focusedOnly and C_SuperTrack.GetSuperTrackedQuestID() or 0
+  for _, q in ipairs(log) do
+    if q.questID == focus then
+      log = { q }
+      break
+    end
+  end
+  for _, q in ipairs(log) do
     -- one pin per kind of spot in each place: a quest's drops from five mobs make one bag
     local placedByKind = {}
     for _, g in ipairs(D.Groups(q.questID)) do

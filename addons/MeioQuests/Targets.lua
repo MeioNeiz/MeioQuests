@@ -33,11 +33,29 @@ local function Watched(questID, logIndex)
   return IsQuestWatched and IsQuestWatched(logIndex) or false
 end
 
+-- the client's own kill line ("%2$d/%3$d %1$s slain" in enUS) as a pattern capturing the
+-- name, so other languages lose their word for "slain" too
+local killedFormat, killedPattern
+local function KilledPattern()
+  local f = QUEST_MONSTERS_KILLED
+  if f == killedFormat then return killedPattern end
+  killedFormat, killedPattern = f, nil
+  if type(f) ~= "string" or select(2, f:gsub("%%%d*%$?s", "")) ~= 1 then return end
+  local p = f:gsub("%%%d*%$?s", "\1"):gsub("%%%d*%$?d", "\2")
+    :gsub("[%^%$%(%)%.%[%]%*%+%-%?%%]", "%%%0")
+    :gsub("\1", "(.-)"):gsub("\2", "%%d+"):gsub("%s+", "%%s*")
+  killedPattern = "^%s*" .. p .. "%s*$"
+  return killedPattern
+end
+
 -- "Mottled Raptor slain: 4/10" -> "Mottled Raptor"; nil for item and event objectives
 function T.MobName(objective)
   if not objective or objective.type ~= "monster" then return end
   local text = objective.text
   if type(text) ~= "string" or issecret(text) then return end
+  local pattern = KilledPattern()
+  local name = pattern and text:match(pattern)
+  if name and name ~= "" then return name end
   text = text:gsub("^%s*%d+%s*/%s*%d+%s*", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
   text = text:gsub("%s+[Ss]lain$", ""):gsub("%s+[Kk]illed$", ""):gsub("^%s+", "")
   if text == "" then return end

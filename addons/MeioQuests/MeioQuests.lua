@@ -2,7 +2,7 @@ local ADDON, ns = ...
 local T, Q, P = ns.T, ns.Q, ns.P
 
 local DEFAULTS = { buttons = false, mark = true, allQuests = false, dropTargets = true,
-  questColours = true, pinStyle = "icons" }
+  questColours = true, pinStyle = "icons", focusedOnly = false }
 local PIN_STYLES = { icons = true, dots = true }
 local TRACKER_DEFAULTS = { sort = "zone", showUntracked = false, showLevel = true,
   colorNames = true, hideFinished = false, completedLast = true, focusedFirst = true,
@@ -146,6 +146,14 @@ local TOGGLES = {
       .. " take now (your race, class and level, quests before it done); grey when it's too"
       .. " low to be worth it. Hover for the quests. From Questie's data (QuestieDB). Off at"
       .. " first while Questie is loaded, which draws its own." },
+  { cmd = "focused", key = "focusedOnly", label = "Focused quest only",
+    help = "only the focused quest's pins while one is focused", apply = function()
+      P.Refresh()
+      ns.M.Refresh()
+    end,
+    tip = "While a quest is focused (Ctrl-click it in the tracker), the map and minimap show"
+      .. " only its pins: its mobs, loot, things to use and turn-in. The ! of quests to pick"
+      .. " up and town folk stay. With no quest focused, every quest shows. Off at first." },
   { cmd = "questcolours", key = "questColours", label = "Quest colours",
     help = "one colour per quest on its map and minimap pins", apply = function()
       P.Refresh()
@@ -380,7 +388,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
     end
     for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_WATCH_LIST_CHANGED",
       "PLAYER_REGEN_ENABLED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED",
-      "NAME_PLATE_UNIT_REMOVED", "PLAYER_ENTERING_WORLD" }) do
+      "NAME_PLATE_UNIT_REMOVED", "PLAYER_ENTERING_WORLD", "SUPER_TRACKING_CHANGED" }) do
       pcall(self.RegisterEvent, self, e)
     end
   elseif event == "PLAYER_REGEN_ENABLED" then
@@ -388,6 +396,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
       T.Place()
       T.Refresh()
     end
+  elseif event == "SUPER_TRACKING_CHANGED" then
+    if ns.db.focusedOnly then RedrawPins() end
   elseif event == "UPDATE_MOUSEOVER_UNIT" then
     T.MarkMouseover()
   elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" then
