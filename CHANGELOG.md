@@ -1,5 +1,10 @@
 # MeioQuests
 
+## 0.7.1
+
+- Fixed: which quests to pick up count as trivial (the grey "!") now follows the game's own
+  level range. It was always 8 levels, whatever your level
+
 ## 0.7.0
 
 - New, off at first: Where to go, in the quest details on the world map. Under each objective:

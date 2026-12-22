@@ -222,7 +222,8 @@ function A.Invalidate()
 end
 
 local function Trivial(level, me)
-  local range = GetQuestGreenRange and GetQuestGreenRange() or 8
+  local range = UnitQuestTrivialLevelRange and UnitQuestTrivialLevelRange("player")
+  if type(range) ~= "number" then range = 8 end
   return level > 0 and level < me - range
 end
 
