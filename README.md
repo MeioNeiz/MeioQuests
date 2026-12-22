@@ -14,6 +14,7 @@ Replaces Blizzard's quest tracker. Needs Questie (or QuestieDB) for the yards, m
 - Yards to each quest's next mob, object or turn-in, and who to hand it to
 - A button for each quest's usable item, and one key that uses the nearest
 - Quest pins on the map and minimap, a ! at quest givers with a quest for you, and your class trainer, flight masters, innkeepers and more in town (off at first while Questie is loaded, which draws its own)
+- Where to go (off at first): in the quest details, what each objective comes from and its nearest spot; click for a waypoint, right-click for a Wowhead link
 - Your quests on mob, object and item tooltips; with [Meio Stats](https://addons.wago.io/addons/meiostats), how lucky your quest drops have been
 
 ![A mob's tooltip: the quest that needs its Ghoul Fang, 3 of 10, and "Drops: 3 from 20 kills (~7 expected), very unlucky" in red](docs/luck.png)
@@ -32,6 +33,7 @@ Settings: Esc > Options > AddOns > MeioQuests, or `/meioquests`. New extras star
 - `/meioquests instance|combat|taxi on|off` - fold in dungeons, in a fight, on a flight
 - `/meioquests map|minimap|available|questcolours on|off` - map pins, minimap pins, quests to pick up, a colour per quest
 - `/meioquests focused on|off` - while a quest is focused, only its pins on the map and minimap (off at first)
+- `/meioquests where on|off` - where to go for each objective in the quest details (off at first)
 - `/meioquests pins icons|dots` - how quest pins look
 - `/meioquests classtrainer|flight|inn|bank|repair|trainers|vendors on|off` - town folk on the map and minimap
 - `/meioquests buttons|mark|all|drops on|off` - target buttons, raid icons in the list, targets for all quests, targets for quest drop mobs

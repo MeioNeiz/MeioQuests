@@ -170,38 +170,48 @@ local function EachSpot(spawns, fn)
 end
 D.EachSpot = EachSpot
 
--- the log's objective line naming one of the names, or nil
+-- the log's objective line naming one of the names, or nil. The shortest that does: "Young
+-- Night Web Spider slain" names the Night Web Spider too
 local function LogLine(blizz, ...)
+  local best, shortest
   for _, o in ipairs(blizz) do
     local text = type(o.text) == "string" and not issecret(o.text) and o.text:lower()
+    local size = text and #text:gsub("%d", "")
     if text then
       for i = 1, select("#", ...) do
         local name = select(i, ...)
         if type(name) == "string" and name ~= "" and text:find(name:lower(), 1, true) then
-          return o
+          if not best or size < shortest then best, shortest = o, size end
+          break
         end
       end
     end
   end
+  return best
 end
 
--- { { kind, name, spawns, line }, ... }: kind "slay", "loot", "object", "event" or "turnin";
--- line the log's objective ({ text, finished }), nil for a turn-in or one the log doesn't name
+-- { { kind, name, spawns, line, how, id, idType }, ... }: kind "slay", "loot", "object",
+-- "event" or "turnin"; line the log's objective ({ text, finished }), nil for a turn-in or one
+-- the log doesn't name; how as kind but loot split into "drop", "vendor" and "container";
+-- idType "npc" or "object" (Wowhead's words), nil for an event
 local function Groups(questID)
   local out = {}
   if not QDB() then return out end
-  local function Add(kind, name, spawns, line)
+  local function Add(kind, name, spawns, line, how, id, idType)
     if name and type(spawns) == "table" then
-      out[#out + 1] = { kind = kind, name = name, spawns = spawns, line = line }
+      out[#out + 1] = { kind = kind, name = name, spawns = spawns, line = line,
+        how = how or kind, id = id, idType = idType }
     end
   end
   -- friendly: only NPCs the player can talk to (turn-ins, vendors), as Questie picks them
-  local function Npc(kind, npcID, friendly, line)
+  local function Npc(kind, npcID, friendly, line, how)
     if friendly and not Friendly(npcID) then return end
-    Add(kind, Field("Npc", npcID, "name"), Field("Npc", npcID, "spawns"), line)
+    Add(kind, Field("Npc", npcID, "name"), Field("Npc", npcID, "spawns"), line, how, npcID,
+      "npc")
   end
-  local function Object(kind, objectID, line)
-    Add(kind, Field("Object", objectID, "name"), Field("Object", objectID, "spawns"), line)
+  local function Object(kind, objectID, line, how)
+    Add(kind, Field("Object", objectID, "name"), Field("Object", objectID, "spawns"), line,
+      how, objectID, "object")
   end
   if C_QuestLog.IsComplete(questID) then
     local by = Field("Quest", questID, "finishedBy")
@@ -229,9 +239,15 @@ local function Groups(questID)
     local line = Pending("Item", itemID, e[2])
     if line ~= nil then
       line = line or nil
-      for _, id in ipairs(Field("Item", itemID, "npcDrops") or {}) do Npc("loot", id, false, line) end
-      for _, id in ipairs(Field("Item", itemID, "vendors") or {}) do Npc("loot", id, true, line) end
-      for _, id in ipairs(Field("Item", itemID, "objectDrops") or {}) do Object("loot", id, line) end
+      for _, id in ipairs(Field("Item", itemID, "npcDrops") or {}) do
+        Npc("loot", id, false, line, "drop")
+      end
+      for _, id in ipairs(Field("Item", itemID, "vendors") or {}) do
+        Npc("loot", id, true, line, "vendor")
+      end
+      for _, id in ipairs(Field("Item", itemID, "objectDrops") or {}) do
+        Object("loot", id, line, "container")
+      end
     end
   end
   -- "explore": text and spots

@@ -2,7 +2,7 @@ local ADDON, ns = ...
 local T, Q, P = ns.T, ns.Q, ns.P
 
 local DEFAULTS = { buttons = false, mark = true, allQuests = false, dropTargets = true,
-  questColours = true, pinStyle = "icons", focusedOnly = false }
+  questColours = true, pinStyle = "icons", focusedOnly = false, whereToGo = false }
 local PIN_STYLES = { icons = true, dots = true }
 local TRACKER_DEFAULTS = { sort = "zone", showUntracked = false, showLevel = true,
   colorNames = true, hideFinished = false, completedLast = true, focusedFirst = true,
@@ -191,6 +191,14 @@ local TOGGLES = {
       .. " progress: mobs to kill, mobs and chests that drop a quest item, things to use, the"
       .. " quest items, and the quest an item starts. Off at first while Questie is loaded,"
       .. " which adds its own." },
+  { cmd = "where", key = "whereToGo", label = "Where to go", section = "Quest details",
+    help = "where to go for each objective in the quest details",
+    apply = function() ns.W.Refresh() end,
+    tip = "In the quest details on the world map, under the objectives: the mobs, chests,"
+      .. " objects and vendors each objective comes from, at their nearest spot with zone,"
+      .. " coords and yards, from Questie's data (QuestieDB). Click one for a waypoint and"
+      .. " its zone on the map; right-click, or the Wowhead button, for a Wowhead link to"
+      .. " copy." },
 }
 
 -- town folk: per character, a group of toggles after the map's
@@ -370,6 +378,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
     P.Start()
     ns.M.Start()
     ns.TT.Start()
+    ns.W.Start()
     local function Redraw()
       P.Refresh()
       ns.M.Refresh()

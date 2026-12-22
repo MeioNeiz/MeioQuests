@@ -4,7 +4,7 @@
 ## Category: Meio
 ## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
 ## AddonCompartmentFunc: MeioQuests_OnAddonCompartmentClick
-## Version: 0.6.3
+## Version: 0.7.0
 ## Author: MeioNeiz
 ## X-License: MIT
 ## X-Curse-Project-ID: 1840594
@@ -25,4 +25,5 @@ API.lua
 Town.lua
 Minimap.lua
 Tooltips.lua
+Where.lua
 MeioQuests.lua

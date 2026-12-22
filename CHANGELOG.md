@@ -1,5 +1,14 @@
 # MeioQuests
 
+## 0.7.0
+
+- New, off at first: Where to go, in the quest details on the world map. Under each objective:
+  the mobs, chests, objects or vendors it comes from, with the nearest spot's zone, coords
+  and yards. Click one for a waypoint and its map; right-click for a Wowhead link to copy
+  (`/meioquests where on`, or Where to go in Settings). Needs Questie or QuestieDB
+- Fixed: with two quest mobs of similar names ("Young Night Web Spider" and "Night Web
+  Spider"), finishing the first also dropped the second from the pins and yards
+
 ## 0.6.3
 
 - Quests to pick up: once you've talked to a quest giver, the map and minimap stop showing
