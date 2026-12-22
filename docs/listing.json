@@ -11,6 +11,11 @@
       "description": "Quests by zone with the yards to each, item buttons, who to hand in to and a star on quests new on Forever"
     },
     {
+      "file": "where-to-go.png",
+      "title": "Where to go",
+      "description": "In the quest details: which mobs drop each item, where the nearest is and how far. Off by default: turn it on with /meioquests where on"
+    },
+    {
       "file": "luck.png",
       "title": "Quest drop luck",
       "description": "With Meio Stats: how lucky your quest drops have been, on the mob's tooltip"
